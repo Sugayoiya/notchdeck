@@ -609,10 +609,11 @@ final class VoiceInputService {
     }
 
     private func loadSounds() {
-        if let url = Bundle.module.url(forResource: "voice-start", withExtension: "wav") {
+        let bundle = Bundle.safeModule ?? Bundle.main
+        if let url = bundle.url(forResource: "voice-start", withExtension: "wav") {
             startSound = NSSound(contentsOf: url, byReference: true)
         }
-        if let url = Bundle.module.url(forResource: "voice-end", withExtension: "wav") {
+        if let url = bundle.url(forResource: "voice-end", withExtension: "wav") {
             endSound = NSSound(contentsOf: url, byReference: true)
         }
     }

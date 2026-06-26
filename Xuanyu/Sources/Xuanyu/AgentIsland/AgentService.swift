@@ -1129,8 +1129,8 @@ final class AgentService {
     private func runtimeScriptURL() -> URL? {
         var candidates = [
             Bundle.main.resourceURL?.appendingPathComponent("AgentRuntime/runtime.mjs"),
-            Bundle.module.resourceURL?.appendingPathComponent("AgentRuntime/runtime.mjs"),
-            Bundle.module.resourceURL?.appendingPathComponent("Resources/AgentRuntime/runtime.mjs"),
+            Bundle.safeModule?.resourceURL?.appendingPathComponent("AgentRuntime/runtime.mjs"),
+            Bundle.safeModule?.resourceURL?.appendingPathComponent("Resources/AgentRuntime/runtime.mjs"),
         ].compactMap { $0 }
         candidates.append(contentsOf: developmentRootCandidates().flatMap { root in
             [
@@ -1144,8 +1144,8 @@ final class AgentService {
     private func skillsRootURL() -> URL? {
         var candidates = [
             Bundle.main.resourceURL?.appendingPathComponent("AgentRuntime/skills"),
-            Bundle.module.resourceURL?.appendingPathComponent("AgentRuntime/skills"),
-            Bundle.module.resourceURL?.appendingPathComponent("Resources/AgentRuntime/skills"),
+            Bundle.safeModule?.resourceURL?.appendingPathComponent("AgentRuntime/skills"),
+            Bundle.safeModule?.resourceURL?.appendingPathComponent("Resources/AgentRuntime/skills"),
         ].compactMap { $0 }
         candidates.append(contentsOf: developmentRootCandidates().map {
             $0.appendingPathComponent("Sources/Xuanyu/Resources/AgentRuntime/skills")
