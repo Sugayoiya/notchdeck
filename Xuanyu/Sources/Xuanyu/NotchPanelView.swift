@@ -24,6 +24,11 @@ struct NotchPanelView: View {
         state.collapsedIslandHeight(for: screen)
     }
 
+    private var notchGapWidth: CGFloat {
+        guard hasNotch else { return 10 }
+        return ScreenDetector.notchWidth(for: screen)
+    }
+
     private var collapsedDropdownHeight: CGFloat {
         if state.usesIdleCollapsedHeight {
             return ScreenDetector.idleCollapsedDropdownHeight(for: screen)
@@ -32,17 +37,19 @@ struct NotchPanelView: View {
     }
 
     private var expandedWidth: CGFloat {
+        let notchExtra = hasNotch ? ScreenDetector.notchWidth(for: screen) * 0.5 : 0
+        let maxWidth = screen.frame.width - 40
         switch state.mode {
         case .dashboard:
-            return min(960, screen.frame.width - 40)
+            return min(960 + notchExtra, maxWidth)
         case .music:
-            return min(840, screen.frame.width - 40)
+            return min(840 + notchExtra, maxWidth)
         case .quickApps:
-            return min(960, screen.frame.width - 40)
+            return min(960 + notchExtra, maxWidth)
         case .clipboard:
-            return min(760, screen.frame.width - 40)
+            return min(760 + notchExtra, maxWidth)
         case .agent:
-            return min(900, screen.frame.width - 40)
+            return min(900 + notchExtra, maxWidth)
         }
     }
 
@@ -230,7 +237,7 @@ struct NotchPanelView: View {
                 }
             }
 
-            Spacer(minLength: 10)
+            Spacer(minLength: notchGapWidth)
 
             if state.voiceInput.shouldDisplay {
                 voiceInputChip

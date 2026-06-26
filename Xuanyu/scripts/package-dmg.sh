@@ -56,3 +56,9 @@ hdiutil create \
 rm -rf "$STAGING_DIR"
 
 echo "Created $DMG_PATH"
+
+# 开发环境：重置输入监控权限，避免 CDHash 变化导致旧授权失效
+if [ "${RESET_TCC:-}" = "1" ]; then
+  tccutil reset ListenEvent com.xuanyu.app 2>/dev/null || true
+  echo "Reset ListenEvent permission (re-grant on next launch)"
+fi

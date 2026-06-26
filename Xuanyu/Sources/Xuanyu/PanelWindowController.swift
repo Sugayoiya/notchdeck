@@ -132,17 +132,19 @@ final class PanelWindowController: NSObject {
 
         if state.isExpanded {
             // 多出的 40/28 边距给 SwiftUI 自绘阴影留空间，避免被窗口边缘硬裁
+            let notchExtra = ScreenDetector.screenHasNotch(screen) ? ScreenDetector.notchWidth(for: screen) * 0.5 : 0
+            let maxWidth = screen.frame.width - 24
             switch state.mode {
             case .dashboard:
-                return NSSize(width: min(1020, screen.frame.width - 24), height: 454)
+                return NSSize(width: min(1020 + notchExtra, maxWidth), height: 454)
             case .music:
-                return NSSize(width: min(920, screen.frame.width - 24), height: 304)
+                return NSSize(width: min(920 + notchExtra, maxWidth), height: 304)
             case .quickApps:
-                return NSSize(width: min(1020, screen.frame.width - 24), height: 212)
+                return NSSize(width: min(1020 + notchExtra, maxWidth), height: 212)
             case .clipboard:
-                return NSSize(width: min(800, screen.frame.width - 40), height: 304)
+                return NSSize(width: min(800 + notchExtra, maxWidth), height: 304)
             case .agent:
-                return NSSize(width: min(960, screen.frame.width - 24), height: min(588, screen.frame.height - 32))
+                return NSSize(width: min(960 + notchExtra, maxWidth), height: min(588, screen.frame.height - 32))
             }
         }
 
