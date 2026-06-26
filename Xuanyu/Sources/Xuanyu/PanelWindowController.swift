@@ -132,7 +132,7 @@ final class PanelWindowController: NSObject {
 
         if state.isExpanded {
             // 多出的 40/28 边距给 SwiftUI 自绘阴影留空间，避免被窗口边缘硬裁
-            let notchExtra = ScreenDetector.screenHasNotch(screen) ? ScreenDetector.notchWidth(for: screen) * 0.5 : 0
+            let notchExtra = ScreenDetector.screenHasNotch(screen) ? ScreenDetector.notchWidth(for: screen) : 0
             let maxWidth = screen.frame.width - 24
             switch state.mode {
             case .dashboard:

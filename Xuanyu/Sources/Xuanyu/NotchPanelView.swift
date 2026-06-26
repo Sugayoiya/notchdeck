@@ -24,11 +24,6 @@ struct NotchPanelView: View {
         state.collapsedIslandHeight(for: screen)
     }
 
-    private var notchGapWidth: CGFloat {
-        guard hasNotch else { return 10 }
-        return ScreenDetector.notchWidth(for: screen)
-    }
-
     private var collapsedDropdownHeight: CGFloat {
         if state.usesIdleCollapsedHeight {
             return ScreenDetector.idleCollapsedDropdownHeight(for: screen)
@@ -37,7 +32,7 @@ struct NotchPanelView: View {
     }
 
     private var expandedWidth: CGFloat {
-        let notchExtra = hasNotch ? ScreenDetector.notchWidth(for: screen) * 0.5 : 0
+        let notchExtra = hasNotch ? ScreenDetector.notchWidth(for: screen) : 0
         let maxWidth = screen.frame.width - 40
         switch state.mode {
         case .dashboard:
@@ -215,54 +210,66 @@ struct NotchPanelView: View {
 
     private var expandedHeader: some View {
         GlassEffectContainer(spacing: 12) {
-            HStack(spacing: 10) {
-            LingdongHomeButton(selected: state.mode == .dashboard) {
-                withAnimation(.snappy(duration: 0.22)) {
-                    state.mode = .dashboard
-                    state.agentShowsSettings = false
+            HStack(spacing: 0) {
+                HStack(spacing: 10) {
+                    LingdongHomeButton(selected: state.mode == .dashboard) {
+                        withAnimation(.snappy(duration: 0.22)) {
+                            state.mode = .dashboard
+                            state.agentShowsSettings = false
+                        }
+                    }
+
+                    HeaderPageButton(title: "快捷", icon: "square.grid.2x2", selected: state.mode == .quickApps) {
+                        withAnimation(.snappy(duration: 0.22)) {
+                            state.mode = state.mode == .quickApps ? .music : .quickApps
+                            state.agentShowsSettings = false
+                        }
+                    }
+
+                    HeaderPageButton(title: "剪贴板", icon: "doc.on.clipboard", selected: state.mode == .clipboard) {
+                        withAnimation(.snappy(duration: 0.22)) {
+                            state.mode = .clipboard
+                            state.agentShowsSettings = false
+                        }
+                    }
+
+                    Spacer(minLength: 0)
                 }
-            }
 
-            HeaderPageButton(title: "快捷", icon: "square.grid.2x2", selected: state.mode == .quickApps) {
-                withAnimation(.snappy(duration: 0.22)) {
-                    state.mode = state.mode == .quickApps ? .music : .quickApps
-                    state.agentShowsSettings = false
+                if hasNotch {
+                    Color.clear
+                        .frame(width: ScreenDetector.notchWidth(for: screen))
+                        .allowsHitTesting(false)
                 }
-            }
 
-            HeaderPageButton(title: "剪贴板", icon: "doc.on.clipboard", selected: state.mode == .clipboard) {
-                withAnimation(.snappy(duration: 0.22)) {
-                    state.mode = .clipboard
-                    state.agentShowsSettings = false
-                }
-            }
+                HStack(spacing: 10) {
+                    Spacer(minLength: 0)
 
-            Spacer(minLength: notchGapWidth)
+                    if state.voiceInput.shouldDisplay {
+                        voiceInputChip
+                    }
 
-            if state.voiceInput.shouldDisplay {
-                voiceInputChip
-            }
+                    PomodoroInlineView(service: state.pomodoro)
 
-            PomodoroInlineView(service: state.pomodoro)
+                    HStack(spacing: 4) {
+                        ModeSegmentButton(title: "Music", icon: "music.note", selected: state.mode == .music) {
+                            withAnimation(.snappy(duration: 0.22)) {
+                                state.mode = .music
+                                state.agentShowsSettings = false
+                                state.agentSettingsTab = .model
+                            }
+                        }
+                        ModeSegmentButton(title: "悬屿", icon: "sparkles", selected: state.mode == .agent) {
+                            withAnimation(.snappy(duration: 0.22)) { state.mode = .agent }
+                        }
+                    }
+                    .padding(3)
+                    .glassCapsule(interactive: false)
 
-            HStack(spacing: 4) {
-                ModeSegmentButton(title: "Music", icon: "music.note", selected: state.mode == .music) {
-                    withAnimation(.snappy(duration: 0.22)) {
-                        state.mode = .music
-                        state.agentShowsSettings = false
-                        state.agentSettingsTab = .model
+                    HeaderIconButton(icon: "power", help: "退出悬屿") {
+                        showsQuitConfirmation = true
                     }
                 }
-                ModeSegmentButton(title: "悬屿", icon: "sparkles", selected: state.mode == .agent) {
-                    withAnimation(.snappy(duration: 0.22)) { state.mode = .agent }
-                }
-            }
-            .padding(3)
-            .glassCapsule(interactive: false)
-
-            HeaderIconButton(icon: "power", help: "退出悬屿") {
-                showsQuitConfirmation = true
-            }
             }
         }
         .padding(.horizontal, 18)
@@ -794,6 +801,7 @@ private struct HeaderPageButton: View {
                 Text(title)
                     .font(.system(size: 17, weight: .bold))
                     .lineLimit(1)
+                    .fixedSize()
             }
             .foregroundStyle(selected ? .white : .white.opacity(0.68))
             .padding(.horizontal, 12)
@@ -883,6 +891,7 @@ private struct ModeSegmentButton: View {
             Label(title, systemImage: icon)
                 .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(selected ? .black : .white.opacity(0.64))
+                .fixedSize()
                 .padding(.horizontal, 11)
                 .padding(.vertical, 6)
                 .background(selected ? .white : .clear, in: Capsule())
